@@ -1,17 +1,33 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Users, TrendingUp, FileText, DollarSign } from "lucide-react";
+
 const DashboardAdmin = () => {
   const [customers, setCustomers] = useState([]);
   const [partners, setPartners] = useState([]);
   const navigate = useNavigate();
+
   const handleLogout = () => {
-    // Clear all localStorage data
     localStorage.clear();
-    // Redirect to login page
     navigate("/login");
   };
+
+  // Function to format date to show only date without time
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    } catch (error) {
+      return dateString; // fallback to original string if parsing fails
+    }
+  };
+
   useEffect(() => {
     const token = localStorage.getItem("jwt");
     axios
@@ -28,222 +44,287 @@ const DashboardAdmin = () => {
       })
       .catch((err) => console.log(err));
   }, []);
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-blue-900 text-white p-4">
-        <div className="flex justify-between items-center">
-          <h1 className="text-xl font-semibold">
-            My Capital – Admin Dashboard
-          </h1>
-          <button
-            onClick={handleLogout}
-            className="flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md transition-colors"
-          >
-            <LogOut size={16} />
-            <span className="hidden md:inline">Logout</span>
-          </button>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      {/* Enhanced Header */}
+      <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 text-white shadow-xl">
+        <div className="container mx-auto px-6 py-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-3">
+              <div className="bg-white bg-opacity-20 p-2 rounded-lg">
+                <TrendingUp size={24} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+                <p className="text-blue-200 text-sm">
+                  Tally Capital Management
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+            >
+              <LogOut size={18} />
+              <span className="hidden md:inline font-medium">Logout</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="p-6 space-y-8 text-black">
+      <div className="container mx-auto px-6 py-8 space-y-8">
         {/* TCP Consolidated View */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-800">
-            TCP Consolidated View
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-blue-900 text-white">
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    TCP Name
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Total Leads
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Connected
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Follow up
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Disbursed Cases
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Disbursed Amount
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Rejected
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Document Pending
-                  </th>
-                  <th className="border border-gray-300 px-4 py-2 text-left font-medium">
-                    Send to Lender
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {partners !== undefined
-                  ? partners.map((row, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.name}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.totalLeads}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.connectedLeads}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.followUpLeads}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.disbursedCases}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.disbursedAmount}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.rejectedCases}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.documentPendingCases}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {row.sentToLenderCases}
-                        </td>
-                      </tr>
-                    ))
-                  : null}
-              </tbody>
-            </table>
+        <div className="bg-white rounded-xl shadow-xl border border-gray-100">
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-t-xl">
+            <h2 className="text-xl font-bold flex items-center">
+              <Users className="mr-3" size={24} />
+              TCP Consolidated View
+            </h2>
+            <p className="text-blue-100 text-sm mt-1">
+              Partner performance overview
+            </p>
+          </div>
+
+          <div className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b-2 border-gray-200">
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      TCP Name
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Total Leads
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Connected
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Follow up
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Disbursed Cases
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Disbursed Amount
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Rejected
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Document Pending
+                    </th>
+                    <th className="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Send to Lender
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {partners !== undefined
+                    ? partners.map((row, index) => (
+                        <tr
+                          key={index}
+                          className="hover:bg-gray-50 transition-colors duration-150"
+                        >
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {formatDate(row.registeredAt)}
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="font-medium text-gray-900">
+                              {row.name}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              {row.totalLeads}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              {row.connectedLeads}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                              {row.followUpLeads}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                              {row.disbursedCases}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 font-semibold text-gray-900">
+                            ₹{row.disbursedAmount?.toLocaleString() || 0}
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                              {row.rejectedCases}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                              {row.documentPendingCases}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                              {row.sentToLenderCases}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    : null}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         {/* All Lead Details Dashboard */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-800">
-            All Lead Details Dashboard
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="bg-blue-900 text-white">
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Date
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Ref No
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Name
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Mobile
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    City
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    State
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    PIN
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Assigned
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Loan Amount
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Type of Loan
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Connected
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Case Status
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Disbursed Date
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Disbursed Amount
-                  </th>
-                  <th className="border border-gray-300 px-3 py-2 text-left font-medium">
-                    Current Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {customers !== undefined
-                  ? customers.map((row, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.date}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.id}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.name}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.mobile}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.city}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.state}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.pin}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.assignedTcpPartner}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.loanAmountRequired}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.typeOfLoan}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          <span
-                            className={`px-2 py-1 text-xs rounded ${
-                              row.connected === "Connected"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {row.connected}
-                          </span>
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.caseStatus}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.disbursedDate}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          {row.disbursedAmount}
-                        </td>
-                        <td className="border border-gray-300 px-3 py-2">
-                          <span className="px-2 py-1 text-xs rounded bg-blue-100 text-blue-800">
-                            {row.currentStatus}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  : null}
-              </tbody>
-            </table>
+        <div className="bg-white rounded-xl shadow-xl border border-gray-100">
+          <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 rounded-t-xl">
+            <h2 className="text-xl font-bold flex items-center">
+              <FileText className="mr-3" size={24} />
+              All Lead Details Dashboard
+            </h2>
+            <p className="text-green-100 text-sm mt-1">
+              Comprehensive lead information
+            </p>
+          </div>
+
+          <div className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b-2 border-gray-200">
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Ref No
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Name
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Mobile
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      City
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      State
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      PIN
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Assigned
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Loan Amount
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Type of Loan
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Connected
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Case Status
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Disbursed Date
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Disbursed Amount
+                    </th>
+                    <th className="px-3 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Current Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {customers !== undefined
+                    ? customers.map((row, index) => (
+                        <tr
+                          key={index}
+                          className="hover:bg-gray-50 transition-colors duration-150"
+                        >
+                          <td className="px-3 py-4 text-sm text-gray-900">
+                            {formatDate(row.registeredAt)}
+                          </td>
+                          <td className="px-3 py-4">
+                            <span className="text-sm font-mono text-gray-700 bg-gray-100 px-2 py-1 rounded">
+                              {row.id}
+                            </span>
+                          </td>
+                          <td className="px-3 py-4">
+                            <div className="font-medium text-gray-900">
+                              {row.name}
+                            </div>
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {row.mobile}
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {row.city}
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {row.state}
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {row.pin}
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {row.assignedTcpPartner}
+                          </td>
+                          <td className="px-3 py-4 text-sm font-semibold text-gray-900">
+                            ₹{row.loanAmountRequired?.toLocaleString() || 0}
+                          </td>
+                          <td className="px-3 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              {row.loanType}
+                            </span>
+                          </td>
+                          <td className="px-3 py-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                row.connected === "Connected"
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-red-100 text-red-800"
+                              }`}
+                            >
+                              {row.connected}
+                            </span>
+                          </td>
+                          <td className="px-3 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                              {row.caseStatus}
+                            </span>
+                          </td>
+                          <td className="px-3 py-4 text-sm text-gray-700">
+                            {formatDate(row.disbursedDate)}
+                          </td>
+                          <td className="px-3 py-4 text-sm font-semibold text-gray-900">
+                            ₹{row.disbursedAmount?.toLocaleString() || 0}
+                          </td>
+                          <td className="px-3 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                              {row.currentStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    : null}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

@@ -169,6 +169,46 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-blue-900 text-white py-8 mt-16">
+        <div className="container mx-auto px-6">
+          <div className="text-center">
+            <h3 className="text-2xl font-bold mb-6">Contact Us</h3>
+            <div className="max-w-2xl mx-auto">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="text-lg font-semibold text-orange-400 mb-2">
+                    Get in Touch
+                  </h4>
+                  <p className="text-blue-100 mb-2">📧 info@tallycapital.com</p>
+                  <p className="text-blue-100 mb-2">📞 +1 (555) 123-4567</p>
+                  <p className="text-blue-100">
+                    🏢 123 Finance Street, Business District
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-orange-400 mb-2">
+                    Business Hours
+                  </h4>
+                  <p className="text-blue-100 mb-2">
+                    Monday - Friday: 9:00 AM - 6:00 PM
+                  </p>
+                  <p className="text-blue-100 mb-2">
+                    Saturday: 10:00 AM - 4:00 PM
+                  </p>
+                  <p className="text-blue-100">Sunday: Closed</p>
+                </div>
+              </div>
+            </div>
+            <div className="border-t border-blue-700 mt-8 pt-6">
+              <p className="text-blue-200">
+                © 2024 Tally Capital. All rights reserved.
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

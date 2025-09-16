@@ -4,14 +4,17 @@ import { useNavigate } from "react-router";
 import useStore from "../store";
 import { useSearchParams } from "react-router";
 import { useEffect } from "react";
+
 export default function SignUpPage() {
   const [role, setRole] = useState("");
   const [loanFor, setLoanFor] = useState("");
   const [formData, setFormData] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
   const referralCode = searchParams.get("ref");
+
   useEffect(() => {
     if (referralCode) {
       setRole("customer");
@@ -21,8 +24,10 @@ export default function SignUpPage() {
       }));
     }
   }, [referralCode]);
+
   const setTcpId = useStore((state) => state.setTcpId);
   const setTcpCode = useStore((state) => state.setTcpCode);
+
   const handleInputChange = (e) => {
     setFormData({
       ...formData,
@@ -33,9 +38,77 @@ export default function SignUpPage() {
     });
   };
 
+  const handleSubmit = async () => {
+    setIsLoading(true);
+
+    try {
+      console.log("Submitted data:", {
+        referralCode,
+        role,
+        loanFor,
+        ...formData,
+      });
+
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/signup",
+        formData
+      );
+
+      console.log("Success:", response);
+      localStorage.setItem("jwt", response.data.token);
+
+      if (role === "partner") {
+        setTcpId(response.data.partnerInfo.id);
+        setTcpCode(response.data.partnerInfo.referralCode);
+        localStorage.setItem("code", response.data.partnerInfo.id);
+        navigate(`/partner/${response.data.partnerInfo.id}`);
+      } else if (role === "admin") {
+        navigate("/admin");
+      } else if (role === "customer") {
+        navigate(`/customer/${response.data.customerInfo.id}`);
+      }
+
+      // Reset form on success
+      setFormData({});
+      setLoanFor("");
+      if (!referralCode) {
+        setRole("");
+      }
+    } catch (error) {
+      console.error("Signup error:", error);
+      let errorMessage = "An error occurred during signup. Please try again.";
+
+      if (error.response) {
+        if (error.response.data && error.response.data.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.response.data && error.response.data.error) {
+          errorMessage = error.response.data.error;
+        } else if (error.response.status === 400) {
+          errorMessage = "Invalid input data. Please check your information.";
+        } else if (error.response.status === 409) {
+          errorMessage = "User already exists with this email.";
+        } else if (error.response.status === 422) {
+          errorMessage = "Validation failed. Please check all required fields.";
+        } else if (error.response.status === 500) {
+          errorMessage = "Server error. Please try again later.";
+        } else {
+          errorMessage = `Error: ${error.response.status} - ${error.response.statusText}`;
+        }
+      } else if (error.request) {
+        errorMessage = "Network error. Please check your internet connection.";
+      } else {
+        errorMessage = error.message || "An unexpected error occurred.";
+      }
+
+      alert(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const renderFormFields = () => {
     const commonClasses =
-      "p-2 border text-black border-blue-900 rounded focus:outline-none focus:ring-2 focus:ring-blue-800";
+      "p-2 border text-black border-blue-900 rounded focus:outline-none focus:ring-2 focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed";
 
     if (role === "customer") {
       return (
@@ -47,6 +120,7 @@ export default function SignUpPage() {
             <select
               value={loanFor}
               onChange={(e) => setLoanFor(e.target.value)}
+              disabled={isLoading}
               className={commonClasses + " w-full"}
             >
               <option value="">-- Select --</option>
@@ -61,6 +135,8 @@ export default function SignUpPage() {
             name="name"
             placeholder="Name"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
 
           <input
@@ -69,14 +145,18 @@ export default function SignUpPage() {
             name="email"
             placeholder="Email"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
 
           <input
             className={commonClasses}
-            type="text"
+            type="tel"
             name="mobile"
             placeholder="Mobile"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -84,6 +164,8 @@ export default function SignUpPage() {
             name="city"
             placeholder="City"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -91,6 +173,8 @@ export default function SignUpPage() {
             name="state"
             placeholder="State"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -98,29 +182,36 @@ export default function SignUpPage() {
             name="pin"
             placeholder="PIN"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
-            type="text"
+            type="number"
             name="loanAmountRequired"
             placeholder="Loan Amount Required"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
             type="password"
             name="password"
-            placeholder="password"
+            placeholder="Password"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
 
           {loanFor === "someoneElse" && (
             <input
               className={commonClasses}
-              type="text"
+              type="number"
               name="PotentialEarning"
               placeholder="Potential Earning"
               onChange={handleInputChange}
+              disabled={isLoading}
             />
           )}
         </>
@@ -136,13 +227,17 @@ export default function SignUpPage() {
             name="name"
             placeholder="Name"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
-            type="text"
+            type="tel"
             name="mobile"
             placeholder="Mobile"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -150,6 +245,8 @@ export default function SignUpPage() {
             name="email"
             placeholder="Email"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -157,6 +254,8 @@ export default function SignUpPage() {
             name="city"
             placeholder="City"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -164,16 +263,24 @@ export default function SignUpPage() {
             name="state"
             placeholder="State"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
 
           <input
             className={commonClasses}
             type="password"
             name="password"
-            placeholder="password"
+            placeholder="Password"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
-          <p>referral code: {referralCode}</p>
+          {referralCode && (
+            <p className="text-green-700 text-sm">
+              Referral code: <strong>{referralCode}</strong>
+            </p>
+          )}
         </>
       );
     }
@@ -187,6 +294,8 @@ export default function SignUpPage() {
             name="name"
             placeholder="Name"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -194,6 +303,8 @@ export default function SignUpPage() {
             name="email"
             placeholder="Email"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -201,6 +312,8 @@ export default function SignUpPage() {
             name="adminCode"
             placeholder="Admin Code"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
           <input
             className={commonClasses}
@@ -208,6 +321,8 @@ export default function SignUpPage() {
             name="password"
             placeholder="Password"
             onChange={handleInputChange}
+            disabled={isLoading}
+            required
           />
         </>
       );
@@ -216,42 +331,19 @@ export default function SignUpPage() {
     return null;
   };
 
-  const handleSubmit = () => {
-    console.log("Submitted data:", {
-      referralCode,
-      role,
-      loanFor,
-      ...formData,
-    });
-
-    axios
-      .post("http://localhost:8080/api/auth/signup", formData)
-      .then((response) => {
-        console.log("Success:", response.data.body.token);
-        localStorage.setItem("jwt", response.data.body.token);
-        if (role === "partner") {
-          // this is to just get the customer list for the partner.
-          setTcpId(response.data.body.partnerInfo.id);
-          setTcpCode(response.data.body.partnerInfo.referralCode);
-          localStorage.setItem("code", response.data.body.partnerInfo.id);
-          navigate(`/partner/${response.data.body.partnerInfo.id}`);
-        } else if (role === "admin") {
-          navigate("/admin");
-        } else if (role === "customer") {
-          navigate("/customer");
-        }
-      })
-      .catch((error) => {
-        alert(error);
-      });
-    setFormData({});
-    setLoanFor("");
-    setRole("");
-  };
-
   return (
     <div className="min-h-screen bg-blue-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 relative">
+        {/* Loading overlay */}
+        {isLoading && (
+          <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center rounded-lg z-10">
+            <div className="flex flex-col items-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900"></div>
+              <p className="mt-2 text-blue-900">Creating account...</p>
+            </div>
+          </div>
+        )}
+
         <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">
           Sign Up
         </h2>
@@ -267,7 +359,8 @@ export default function SignUpPage() {
                 setRole(e.target.value);
                 setLoanFor("");
               }}
-              className="w-full text-black p-2 border border-blue-900 rounded focus:outline-none focus:ring-2 focus:ring-blue-800"
+              disabled={isLoading}
+              className="w-full text-black p-2 border border-blue-900 rounded focus:outline-none focus:ring-2 focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option className="text-black" value="">
                 -- Choose Role --
@@ -300,9 +393,14 @@ export default function SignUpPage() {
         {role && (
           <button
             onClick={handleSubmit}
-            className="mt-6 w-full bg-blue-900 text-white py-2 rounded hover:bg-blue-800 transition duration-200"
+            disabled={isLoading}
+            className={`mt-6 w-full py-2 rounded transition duration-200 ${
+              isLoading
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-blue-900 hover:bg-blue-800"
+            } text-white`}
           >
-            Submit
+            {isLoading ? "Creating Account..." : "Submit"}
           </button>
         )}
       </div>

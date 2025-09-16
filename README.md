@@ -17,3 +17,5 @@
 # create the referral link feature for the partners./
 
 # before deploying check all inputs and validate those input and handle errors properly
+
+# add a footer with contact us and a a date field in all the entities , date formate should only show date and not time.
